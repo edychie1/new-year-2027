@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="2027 新年快樂。倒數、煙火、天燈，還有你寫下的心願。">
+  <meta name="theme-color" content="#05061a">
+  <title>新年快樂 · 倒數迎接 2027</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23121236'/%3E%3Crect x='22' y='10' width='20' height='5' rx='2' fill='%23ffd27a'/%3E%3Cellipse cx='32' cy='33' rx='19' ry='20' fill='%23e33b2e'/%3E%3Cellipse cx='32' cy='33' rx='12' ry='20' fill='none' stroke='%23ff9d6b' stroke-opacity='.55' stroke-width='2'/%3E%3Crect x='23' y='51' width='18' height='4' rx='2' fill='%23ffd27a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳至主要內容</a>
+
+  <!-- 共用 SVG 漸層定義 -->
+  <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <radialGradient id="lanternHalo" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#ffd27a" stop-opacity=".75"/>
+        <stop offset="55%" stop-color="#ff9a4d" stop-opacity=".28"/>
+        <stop offset="100%" stop-color="#ff7a3d" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="lanternBody" cx="50%" cy="66%" r="66%">
+        <stop offset="0%" stop-color="#fffbe3"/>
+        <stop offset="26%" stop-color="#ffe48f"/>
+        <stop offset="54%" stop-color="#ffb650"/>
+        <stop offset="82%" stop-color="#f17c37"/>
+        <stop offset="100%" stop-color="#c84a25"/>
+      </radialGradient>
+      <filter id="lanternBlur" x="-80%" y="-80%" width="260%" height="260%">
+        <feGaussianBlur stdDeviation="7"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- 背景場景 -->
+  <div class="scene" aria-hidden="true">
+    <div class="stars stars-a"></div>
+    <div class="stars stars-b"></div>
+    <div class="stars stars-c"></div>
+    <div class="glow glow-a"></div>
+    <div class="glow glow-b"></div>
+    <div class="glow glow-c"></div>
+    <div class="moon"></div>
+    <div class="horizon-haze"></div>
+    <div class="mist mist-a"></div>
+    <div class="mist mist-b"></div>
+    <div class="mountains">
+      <svg viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true">
+        <path class="m-back" d="M0 208 C90 170 132 182 192 152 C252 122 292 152 352 136 C412 120 452 80 512 104 C572 128 612 156 692 142 C762 130 812 84 882 104 C952 126 1002 158 1082 142 C1162 126 1212 96 1282 118 C1352 140 1392 152 1440 136 L1440 300 L0 300 Z"/>
+        <path class="m-mid" d="M0 246 C100 222 172 232 252 210 C322 190 372 222 452 230 C542 240 602 192 692 198 C772 204 822 240 912 234 C1002 228 1062 186 1142 194 C1222 202 1302 228 1440 210 L1440 300 L0 300 Z"/>
+        <g class="pagoda">
+          <rect x="1128" y="184" width="28" height="20" rx="1"/>
+          <path d="M1118 187 Q1142 177 1166 187 L1159 191 H1125 Z"/>
+          <rect x="1134" y="166" width="16" height="18" rx="1"/>
+          <path d="M1126 169 Q1142 160 1158 169 L1152 172 H1132 Z"/>
+          <rect x="1139" y="150" width="6" height="16"/>
+          <path d="M1133 152 Q1142 144 1151 152 L1147 155 H1137 Z"/>
+          <path d="M1142 132 L1144 148 H1140 Z"/>
+        </g>
+        <path class="m-front" d="M0 274 C140 256 230 266 340 254 C470 240 560 272 700 268 C840 264 930 244 1060 254 C1180 262 1320 278 1440 260 L1440 300 L0 300 Z"/>
+      </svg>
+    </div>
+    <div class="dust-layer" id="dustLayer"></div>
+  </div>
+
+  <!-- 煙火 / 彩紙 / 星光畫布 -->
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <!-- 裝飾燈籠 -->
+  <div class="lantern-layer" aria-hidden="true">
+    <div class="hanging-lantern hl-1">
+      <span class="hl-swing">
+        <span class="hl-cord"></span>
+        <span class="hl-cap"></span>
+        <span class="hl-body"><span class="hl-char">新</span></span>
+        <span class="hl-cap hl-cap-bottom"></span>
+        <span class="hl-tassel"></span>
+      </span>
+    </div>
+    <div class="hanging-lantern hl-2">
+      <span class="hl-swing">
+        <span class="hl-cord"></span>
+        <span class="hl-cap"></span>
+        <span class="hl-body"><span class="hl-char">年</span></span>
+        <span class="hl-cap hl-cap-bottom"></span>
+        <span class="hl-tassel"></span>
+      </span>
+    </div>
+    <div class="hanging-lantern hl-3">
+      <span class="hl-swing">
+        <span class="hl-cord"></span>
+        <span class="hl-cap"></span>
+        <span class="hl-body"><span class="hl-char">快</span></span>
+        <span class="hl-cap hl-cap-bottom"></span>
+        <span class="hl-tassel"></span>
+      </span>
+    </div>
+    <div class="hanging-lantern hl-4">
+      <span class="hl-swing">
+        <span class="hl-cord"></span>
+        <span class="hl-cap"></span>
+        <span class="hl-body"><span class="hl-char">樂</span></span>
+        <span class="hl-cap hl-cap-bottom"></span>
+        <span class="hl-tassel"></span>
+      </span>
+    </div>
+  </div>
+
+  <!-- 天燈圖層 -->
+  <div class="wish-lantern-layer" id="wishLanterns" aria-hidden="true"></div>
+
+  <!-- 頂部列 -->
+  <header class="topbar">
+    <div class="brand" aria-label="新年倒數之夜">
+      <span class="brand-seal" aria-hidden="true">迎</span>
+      <span class="brand-text">
+        <b>NEW YEAR <span id="brandYear">2027</span></b>
+        <small>跨年倒數之夜</small>
+      </span>
+    </div>
+    <div class="controls">
+      <button id="soundToggle" class="icon-btn is-on" type="button" aria-pressed="true" aria-label="關閉音效" title="關閉音效">
+        <svg class="ico ico-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 5 6.5 9H3v6h3.5L11 19V5Z"/>
+          <path d="m16 9 5 6M21 9l-5 6"/>
+        </svg>
+        <svg class="ico ico-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 5 6.5 9H3v6h3.5L11 19V5Z"/>
+          <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>
+        </svg>
+      </button>
+      <button id="fullscreenToggle" class="icon-btn" type="button" aria-label="進入全螢幕" title="進入全螢幕">
+        <svg class="ico ico-fs-enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>
+        </svg>
+        <svg class="ico ico-fs-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="hero" id="main">
+    <p class="eyebrow">
+      <span class="eyebrow-line" aria-hidden="true"></span>
+      <span id="eyebrowText">倒數迎接 2027</span>
+      <span class="eyebrow-line" aria-hidden="true"></span>
+    </p>
+
+    <div class="year-wrap">
+      <span class="year-orbit" aria-hidden="true"></span>
+      <h1 class="sr-only" id="pageHeading">2027 新年快樂</h1>
+      <div class="big-year" id="bigYear" data-text="2027" aria-hidden="true">2027</div>
+    </div>
+
+    <div class="title-row">
+      <p class="cny-title">新年快樂</p>
+    </div>
+
+    <p class="subtitle" id="subtitleText">煙火和天燈都準備好了，就等十二點。</p>
+
+    <section class="countdown-section" id="countdownSection" aria-label="距離新年倒數">
+      <div class="countdown" id="countdown" role="timer" aria-live="off">
+        <div class="time-card" id="cardDays">
+          <span class="time-value" id="days">00</span>
+          <span class="time-label">天 <small>DAYS</small></span>
+        </div>
+        <div class="time-card">
+          <span class="time-value" id="hours">00</span>
+          <span class="time-label">時 <small>HOURS</small></span>
+        </div>
+        <div class="time-card">
+          <span class="time-value" id="minutes">00</span>
+          <span class="time-label">分 <small>MINUTES</small></span>
+        </div>
+        <div class="time-card">
+          <span class="time-value" id="seconds">00</span>
+          <span class="time-label">秒 <small>SECONDS</small></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="celebrate-panel" id="celebrateSection" aria-live="polite" hidden>
+      <p class="celebrate-big" id="celebrateBig">2027，請多指教！</p>
+      <p class="celebrate-desc" id="celebrateDesc">煙火放完了，新的一年慢慢來。</p>
+    </section>
+
+    <div class="actions">
+      <button id="fireworksBtn" class="btn btn-primary" type="button">
+        <span id="fireworksBtnText">放煙火</span>
+      </button>
+    </div>
+
+    <form class="wish-form" id="wishForm" novalidate autocomplete="off">
+      <label class="sr-only" for="wishInput">寫下你的新年願望</label>
+      <span class="wish-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3.8 0 6 2.6 6 6 0 3.4-2.3 6.6-3.5 8.5-.5.8-1.4 1.3-2.5 1.3s-2-.5-2.5-1.3C8.3 15.6 6 12.4 6 9c0-3.4 2.2-6 6-6Z"/><path d="M12 21v-2.2M9.5 7.8c.3-1.2 1.2-2 2.5-2"/></svg>
+      </span>
+      <input id="wishInput" name="wish" type="text" maxlength="26" enterkeyhint="send" placeholder="寫下心願，讓天燈帶走" aria-describedby="wishHint">
+      <button class="wish-submit" type="submit">
+        <span>放飛</span>
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </form>
+
+    <p class="wish-meta">
+      <span id="wishHint">點一下夜空就放煙火，移動滑鼠有星光</span>
+      <button type="button" class="wish-list-btn" id="wishListBtn" hidden>已放飛 0 個心願</button>
+    </p>
+  </main>
+
+  <footer class="footer">
+    <span>今年辛苦了</span>
+    <span class="footer-dot" aria-hidden="true">·</span>
+    <span>HAPPY NEW YEAR <span id="footerYear">2027</span></span>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- 放飛過的心願 -->
+  <div class="wish-modal" id="wishModal" hidden>
+    <div class="wish-modal-backdrop" data-wish-close></div>
+    <div class="wish-modal-panel" role="dialog" aria-modal="true" aria-labelledby="wishModalTitle">
+      <header class="wish-modal-head">
+        <div>
+          <h2 id="wishModalTitle">心願</h2>
+          <p class="wish-modal-sub" id="wishModalSub">共 0 個 · 0 種不同</p>
+        </div>
+        <button type="button" class="wish-modal-close" id="wishModalClose" aria-label="關閉">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </header>
+      <div class="wish-tabs" role="tablist" aria-label="心願範圍">
+        <button type="button" class="wish-tab" id="wishTabAll" role="tab" aria-selected="false" aria-controls="wishPanelAll" data-wish-tab="all">大家的心願</button>
+        <button type="button" class="wish-tab is-active" id="wishTabMine" role="tab" aria-selected="true" aria-controls="wishPanelMine" data-wish-tab="mine">我的心願</button>
+      </div>
+
+      <div class="wish-panel" id="wishPanelAll" role="tabpanel" aria-labelledby="wishTabAll" hidden>
+        <div class="wish-toolbar" id="wishCloudToolbar" hidden>
+          <span class="wish-live" id="wishLiveText">即時更新</span>
+          <div class="wish-sort" role="group" aria-label="排序方式">
+            <button type="button" class="wish-sort-btn is-active" data-wish-sort="top" aria-pressed="true">最多人許</button>
+            <button type="button" class="wish-sort-btn" data-wish-sort="new" aria-pressed="false">最新</button>
+          </div>
+        </div>
+        <ul class="wish-list" id="cloudWishList"></ul>
+        <p class="wish-empty" id="cloudWishEmpty" hidden></p>
+        <button type="button" class="wish-retry-btn" id="cloudWishRetry" hidden>重新連線</button>
+      </div>
+
+      <div class="wish-panel" id="wishPanelMine" role="tabpanel" aria-labelledby="wishTabMine">
+        <ul class="wish-list" id="wishList"></ul>
+        <p class="wish-empty" id="wishEmpty" hidden>還沒有放飛過心願，寫一句就出發。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 天燈模板 -->
+  <template id="lanternTemplate">
+    <div class="sky-lantern">
+      <svg class="sky-lantern-svg" viewBox="0 0 200 270" aria-hidden="true" focusable="false">
+        <ellipse cx="100" cy="142" rx="98" ry="128" fill="url(#lanternHalo)" opacity=".6"/>
+        <path d="M100 16 C150 16 184 50 184 92 C184 142 160 206 144 240 Q100 254 56 240 C40 206 16 142 16 92 C16 50 50 16 100 16Z" fill="url(#lanternBody)" stroke="rgba(255,246,214,.78)" stroke-width="2"/>
+        <path d="M72 22 C58 76 58 164 68 240 M128 22 C142 76 142 164 132 240 M100 16 C88 84 88 180 100 248" fill="none" stroke="rgba(255,247,214,.3)" stroke-width="1.6"/>
+        <path d="M58 236 Q100 250 142 236" fill="none" stroke="rgba(154,57,20,.72)" stroke-width="4" stroke-linecap="round"/>
+        <ellipse cx="100" cy="238" rx="22" ry="12" fill="#fff2bd" opacity=".55" filter="url(#lanternBlur)"/>
+        <ellipse cx="100" cy="239" rx="12" ry="5.5" fill="#fff8dc" opacity=".95"/>
+      </svg>
+      <span class="lantern-wish"></span>
+    </div>
+  </template>
+
+  <script src="sounds/sound-bank.js" defer></script>
+  <script src="vendor/firebase-app-compat.js" defer></script>
+  <script src="vendor/firebase-firestore-compat.js" defer></script>
+  <script src="firebase-config.js" defer></script>
+  <script src="cloud-wishes.js" defer></script>
+  <script src="fireworks.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>

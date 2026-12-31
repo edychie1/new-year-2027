@@ -1,0 +1,47 @@
+rules_version = '2';
+
+// 心願雲端安全規則
+// 使用方式：Firebase Console → Firestore Database → 「規則」→ 全部取代為本檔內容 → 發布
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /wishes/{wishId} {
+      // 任何人都能讀取大家的心願（訪客不用登入）
+      allow read: if true;
+
+      // 新增心願：
+      // - 只能有 t（願望文字）、n（次數）、u（更新時間）三個欄位
+      // - t 為非空字串（規則的 size() 以字元/位元組保守計算，上限 120 容納中文字；
+      //   網頁前端已嚴格限制在 26 個字以內）
+      // - 新文件次數必須是 1，時間戳必須落在合理範圍（防竄改）
+      allow create: if request.resource.data.keys().hasOnly(['t', 'n', 'u'])
+                    && request.resource.data.t is string
+                    && request.resource.data.t.size() >= 1
+                    && request.resource.data.t.size() <= 120
+                    && request.resource.data.n is int
+                    && request.resource.data.n == 1
+                    && request.resource.data.u is number
+                    && request.resource.data.u >= 1704067200000
+                    && request.resource.data.u <= request.time.toMillis() + 300000;
+
+      // 累加次數：
+      // - 心願文字 t 建立後不可被別人竄改（只能改 n 與 u）
+      // - 次數只能剛好 +1，無法一次灌成幾千次
+      allow update: if request.resource.data.keys().hasOnly(['t', 'n', 'u'])
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n', 'u'])
+                    && request.resource.data.n is int
+                    && request.resource.data.n == resource.data.n + 1
+                    && request.resource.data.u is number
+                    && request.resource.data.u >= 1704067200000
+                    && request.resource.data.u <= request.time.toMillis() + 300000;
+
+      // 不開放公開刪除。站長要清理不當留言時，從 Firebase Console 手動刪除該筆文件即可。
+      allow delete: if false;
+    }
+
+    // 其他所有 collection / 文件一律拒絕存取
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

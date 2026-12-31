@@ -1,0 +1,57 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 若 repo 根目錄就是網頁（index.html 在根目錄）就用 "."；
+      # 若整個「新年慶祝網頁」資料夾放在外層 repo 底下，就自動改抓子資料夾
+      - name: Resolve site directory
+        shell: bash
+        run: |
+          if [ -f "index.html" ]; then
+            SITE="."
+          elif [ -f "新年慶祝網頁/index.html" ]; then
+            SITE="新年慶祝網頁"
+          else
+            echo "找不到 index.html，請確認 repo 結構"
+            exit 1
+          fi
+          echo "SITE_DIR=$SITE" >> "$GITHUB_ENV"
+          echo "網站目錄：$SITE"
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ env.SITE_DIR }}
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
